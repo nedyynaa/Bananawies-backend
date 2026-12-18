@@ -1,5 +1,17 @@
 const mysql = require("mysql2");
 
+// Validasi konfigurasi database
+const requiredEnv = ["DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME"];
+
+const missingEnv = requiredEnv.filter((key) => !process.env[key]);
+
+if (missingEnv.length > 0) {
+  throw new Error(
+    `Environment Variables belum lengkap: ${missingEnv.join(", ")}`,
+  );
+}
+
+// Koneksi MySQL Aiven menggunakan connection pool
 const db = mysql.createPool({
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT),
@@ -14,6 +26,7 @@ const db = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 5,
   queueLimit: 0,
+  connectTimeout: 10000,
 });
 
 // Tes koneksi database
